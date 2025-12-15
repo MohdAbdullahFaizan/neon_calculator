@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calculator</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <div class="container">
+      <fieldset id="container">
+        <h1>CALCULATOR</h1>
+        <hr style="margin-bottom: 0px" />
+
+        <form name="calculator" onsubmit="return false;">
+          <input 
+            id="display" 
+            type="text" 
+            name="display" 
+            readonly 
+            aria-label="Calculator display"
+            tabindex="-1"
+          />
+
+          <input
+            class="button digits"
+            type="button"
+            value="7"
+            onclick="appendToDisplay('7')"
+            aria-label="Seven"
+          />
+          <input
+            class="button digits"
+            type="button"
+            value="8"
+            onclick="appendToDisplay('8')"
+            aria-label="Eight"
+          />
+          <input
+            class="button digits"
+            type="button"
+            value="9"
+            onclick="appendToDisplay('9')"
+            aria-label="Nine"
+          />
+
+          <input
+            class="button mathButtons"
+            type="button"
+            value="+"
+            onclick="appendToDisplay('+')"
+            aria-label="Plus"
+          />
+
+          <br />
+
+          <input
+            class="button digits"
+            type="button"
+            value="4"
+            onclick="appendToDisplay('4')"
+            aria-label="Four"
+          />
+          <input
+            class="button digits"
+            type="button"
+            value="5"
+            onclick="appendToDisplay('5')"
+            aria-label="Five"
+          />
+          <input
+            class="button digits"
+            type="button"
+            value="6"
+            onclick="appendToDisplay('6')"
+            aria-label="Six"
+          />
+
+          <input
+            class="button mathButtons"
+            type="button"
+            value="-"
+            onclick="appendToDisplay('-')"
+            aria-label="Minus"
+          />
+
+          <br />
+
+          <input
+            class="button digits"
+            type="button"
+            value="1"
+            onclick="appendToDisplay('1')"
+            aria-label="One"
+          />
+          <input
+            class="button digits"
+            type="button"
+            value="2"
+            onclick="appendToDisplay('2')"
+            aria-label="Two"
+          />
+          <input
+            class="button digits"
+            type="button"
+            value="3"
+            onclick="appendToDisplay('3')"
+            aria-label="Three"
+          />
+
+          <input
+            class="button mathButtons"
+            type="button"
+            value="×"
+            onclick="appendToDisplay('*')"
+            aria-label="Multiply"
+          />
+
+          <br />
+
+          <input
+            id="clearButton"
+            class="button"
+            type="button"
+            value="C"
+            onclick="clearDisplay()"
+            aria-label="Clear"
+          />
+          <input
+            class="button digits"
+            type="button"
+            value="0"
+            onclick="appendToDisplay('0')"
+            aria-label="Zero"
+          />
+          <input
+            class="button mathButtons"
+            type="button"
+            value="="
+            onclick="calculate()"
+            aria-label="Equals"
+          />
+
+          <input
+            class="button mathButtons"
+            type="button"
+            value="÷"
+            onclick="appendToDisplay('/')"
+            aria-label="Divide"
+          />
+
+          <br />
+
+          <input
+            class="button digits"
+            type="button"
+            value="."
+            onclick="appendToDisplay('.')"
+            aria-label="Decimal point"
+          />
+          <input
+            class="button mathButtons"
+            type="button"
+            value="⌫"
+            onclick="backspace()"
+            aria-label="Backspace"
+          />
+        </form>
+      </fieldset>
+    </div>
+
+    <script>
+      function calculateExpression(expression) {
+        try {
+          const cleanExpression = expression.replace(/[^0-9+\-*/.()]/g, '');
+          
+          if (cleanExpression.includes('/0') && !cleanExpression.includes('/0.')) {
+            return 'Error: Division by zero';
+          }
+          
+          const result = new Function('return ' + cleanExpression)();
+          
+          if (!isFinite(result)) {
+            return 'Error: Invalid calculation';
+          }
+          
+          return result;
+        } catch (error) {
+          return 'Error: Invalid expression';
+        }
+      }
+
+      function appendToDisplay(value) {
+        const display = document.getElementById('display');
+        display.value += value;
+        resetDisplayStyle();
+      }
+
+      function clearDisplay() {
+        const display = document.getElementById('display');
+        display.value = '';
+        resetDisplayStyle();
+      }
+
+      function calculate() {
+        const display = document.getElementById('display');
+        const expression = display.value;
+        
+        if (expression.trim() === '') {
+          return;
+        }
+        
+        const result = calculateExpression(expression);
+        display.value = result;
+        
+        if (result.toString().startsWith('Error:')) {
+          applyErrorStyle();
+        } else {
+          applyCyberpunkStyle();
+        }
+      }
+
+      function backspace() {
+        const display = document.getElementById('display');
+        display.value = display.value.slice(0, -1);
+        resetDisplayStyle();
+      }
+
+      function resetDisplayStyle() {
+        const display = document.getElementById('display');
+        display.classList.remove('cyberpunk-result', 'error-result');
+      }
+
+      function applyCyberpunkStyle() {
+        const display = document.getElementById('display');
+        display.classList.remove('error-result');
+        display.classList.add('cyberpunk-result');
+        
+        setTimeout(() => {
+          display.classList.remove('cyberpunk-result');
+        }, 3000);
+      }
+
+      function applyErrorStyle() {
+        const display = document.getElementById('display');
+        display.classList.remove('cyberpunk-result');
+        display.classList.add('error-result');
+        
+        setTimeout(() => {
+          display.classList.remove('error-result');
+        }, 3000);
+      }
+
+      document.addEventListener('keydown', function(event) {
+        const key = event.key;
+        const display = document.getElementById('display');
+        
+        if (key >= '0' && key <= '9' || key === '.') {
+          appendToDisplay(key);
+        } else if (key === '+' || key === '-') {
+          appendToDisplay(key);
+        } else if (key === '*') {
+          appendToDisplay('*');
+        } else if (key === '/') {
+          appendToDisplay('/');
+        } else if (key === 'Enter' || key === '=') {
+          calculate();
+        } else if (key === 'Escape') {
+          clearDisplay();
+        } else if (key === 'Backspace') {
+          backspace();
+        }
+      });
+    </script>
+  </body>
+</html>
